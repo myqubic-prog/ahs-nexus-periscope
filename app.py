@@ -1,5 +1,5 @@
 """
-AHS Nexus Periscope â€” AI Visibility & Business Audit Tracker
+AHS Nexus Periscope : AI Visibility & Business Audit Tracker
 Prototype v2.0 | Built for AHS Nexus by Manus AI
 Optimized for non-technical business owners.
 """
@@ -23,7 +23,7 @@ st.set_page_config(
 )
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Custom CSS â€” Obsidian + Emerald/Coral Theme
+# Custom CSS : Obsidian + Emerald/Coral Theme
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 st.markdown("""
 <style>
@@ -262,7 +262,7 @@ def deterministic_int(seed: int, idx: int, lo: int = 0, hi: int = 100) -> int:
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Audit Engine â€” Business-Friendly Metrics
+# Audit Engine : Business-Friendly Metrics
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 AI_ENGINES = [
@@ -283,26 +283,26 @@ ENGINE_METRIC_COLS = [
 
 # Business-friendly deficiency flags
 DEFICIENCY_POOL = [
-    "Website Loading Speed is below industry standard â€” visitors are leaving before the page loads.",
-    "Google Search Visibility is weak â€” your business does not appear on page 1 for key searches.",
-    "Booking Portal Setup is missing â€” customers cannot book or order directly from your website.",
+    "Website Loading Speed is below industry standard : visitors are leaving before the page loads.",
+    "Google Search Visibility is weak : your business does not appear on page 1 for key searches.",
+    "Booking Portal Setup is missing : customers cannot book or order directly from your website.",
     "Your business description is inconsistent across Google, LinkedIn, and your website.",
     "No customer reviews are visible on major review platforms like Google Reviews or Trustpilot.",
-    "Your website content has not been updated in over 6 months â€” search engines treat it as stale.",
-    "Missing a clear contact page or inquiry form â€” customers cannot easily reach your sales team.",
-    "No comparison or pricing page on your website â€” buyers go to competitors for that information.",
+    "Your website content has not been updated in over 6 months : search engines treat it as stale.",
+    "Missing a clear contact page or inquiry form : customers cannot easily reach your sales team.",
+    "No comparison or pricing page on your website : buyers go to competitors for that information.",
     "Your social media accounts are inactive or do not link back to your website.",
     "No case studies, testimonials, or success stories published on your website.",
-    "Your website is not mobile-friendly â€” over 60% of your visitors use phones.",
-    "No FAQ or help section on your website â€” customers are calling instead of finding answers online.",
+    "Your website is not mobile-friendly : over 60% of your visitors use phones.",
+    "No FAQ or help section on your website : customers are calling instead of finding answers online.",
     "Your business is not listed on major directories like Google Business, Yelp, or industry-specific platforms.",
     "Competitor brands are recommended 3 times more often in AI search results for your industry.",
     "No press mentions or news coverage found in the past 6 months.",
     "Your website does not clearly explain what you do within the first 5 seconds of visiting.",
-    "Missing a blog or news section â€” no way to demonstrate expertise to potential customers.",
-    "No clear call-to-action on your homepage â€” visitors do not know what to do next.",
-    "Your pricing or service details are not easy to find â€” customers must call or email to learn.",
-    "No video content on your website â€” competitors are using video to build trust faster.",
+    "Missing a blog or news section : no way to demonstrate expertise to potential customers.",
+    "No clear call-to-action on your homepage : visitors do not know what to do next.",
+    "Your pricing or service details are not easy to find : customers must call or email to learn.",
+    "No video content on your website : competitors are using video to build trust faster.",
 ]
 
 
@@ -327,7 +327,7 @@ def run_audit(domain: str, country: str) -> dict:
     monthly_leak = round(arr_proxy * visibility_gap * 0.08 / 12, 0)
     annual_leak = round(monthly_leak * 12, 0)
 
-    # Deficiencies â€” pick 3â€“7 based on score
+    # Deficiencies : pick 3â€“7 based on score
     n_deficiencies = rng.randint(3, 7) if overall_sov < 40 else rng.randint(1, 4)
     sampled = rng.sample(DEFICIENCY_POOL, min(n_deficiencies, len(DEFICIENCY_POOL)))
 
@@ -400,7 +400,7 @@ def run_audit(domain: str, country: str) -> dict:
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# AHS Nexus Remedial Solutions â€” Map deficiencies to fixes
+# AHS Nexus Remedial Solutions : Map deficiencies to fixes
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 SOLUTION_MAP = {
     "Website Loading Speed": "AHS Nexus can install our high-performance hosting solution and optimize your website to load in under 2 seconds, reducing customer drop-off by up to 40%. Implementation: 48 hours, one-time setup fee with zero monthly overhead.",
@@ -408,7 +408,7 @@ SOLUTION_MAP = {
     "Booking Portal Setup": "AHS Nexus can install our ready-made, secure booking and ordering plugin directly into your website within 48 hours for a flat fee with zero monthly overhead. Works on mobile and desktop.",
     "business description is inconsistent": "Our Brand Consistency Audit and Fix service ensures your business name, description, contact info, and logo are identical across Google, LinkedIn, Facebook, Yelp, and 30+ other platforms. Completed in 5 business days.",
     "customer reviews are not visible": "We set up an automated review request system that sends customers a link to review your business on Google and industry platforms after every purchase or service. Includes a public testimonials widget for your website.",
-    "content has not been updated": "AHS Nexus provides monthly content refreshes â€” new blog posts, updated service pages, and fresh case studies written by our team. Keeps search engines and AI platforms treating your site as current and authoritative.",
+    "content has not been updated": "AHS Nexus provides monthly content refreshes : new blog posts, updated service pages, and fresh case studies written by our team. Keeps search engines and AI platforms treating your site as current and authoritative.",
     "contact page or inquiry form": "We build and deploy a custom inquiry form with automated email routing so every customer question reaches the right person on your team instantly. Includes spam protection and CRM integration.",
     "comparison or pricing page": "Our sales team will create a professional comparison page and transparent pricing section on your website that helps buyers choose you over competitors. Delivered within 5 business days.",
     "social media accounts are inactive": "AHS Nexus Social Media Management provides 3 posts per week across your key platforms, growing your following and driving traffic back to your website. Includes monthly performance reports.",
@@ -480,7 +480,7 @@ def generate_excel(audit: dict) -> bytes:
 
         # Sheet 5: AHS Nexus Recommendations
         solutions = get_remedial_solutions(audit["deficiencies"])
-        pitch_rows = [{"Line": "AHS Nexus Periscope â€” Your Personalized Action Plan"}, {"Line": ""}]
+        pitch_rows = [{"Line": "AHS Nexus Periscope : Your Personalized Action Plan"}, {"Line": ""}]
         pitch_rows.append({"Line": f"Website: {audit['domain']}"})
         pitch_rows.append({"Line": f"Date: {audit['audit_timestamp']}"})
         pitch_rows.append({"Line": ""})
@@ -496,7 +496,7 @@ def generate_excel(audit: dict) -> bytes:
             {"Line": ""},
             {"Line": "Why AHS Nexus?"},
             {"Line": "  - Continuous AI visibility monitoring across all major AI platforms"},
-            {"Line": "  - Quick implementation â€” most fixes deployed within 48 hours"},
+            {"Line": "  - Quick implementation : most fixes deployed within 48 hours"},
             {"Line": "  - Flat-fee pricing with no hidden costs or long-term contracts"},
             {"Line": "  - Dedicated account manager for every client"},
             {"Line": ""},
@@ -679,7 +679,7 @@ if run_clicked:
         st.markdown("""
 <div class="remedial-box">
     <h2>ðŸš€ Immediate Fixes by AHS Nexus</h2>
-    <p>Based on the issues found in your audit, here is exactly what we can fix for you â€” and how fast:</p>
+    <p>Based on the issues found in your audit, here is exactly what we can fix for you : and how fast:</p>
 """, unsafe_allow_html=True)
 
         if solutions:
@@ -700,7 +700,7 @@ if run_clicked:
         # â”€â”€ Interactive Email Booking Form â”€â”€
         st.markdown("""
 <div class="email-form-box">
-    <p>ðŸ“¬ Enter your email below and our team will reach out within 24 hours to schedule your <strong>Free Architecture Review</strong> â€” a personalized 30-minute session where we walk through your audit results and build a custom action plan.</p>
+    <p>ðŸ“¬ Enter your email below and our team will reach out within 24 hours to schedule your <strong>Free Architecture Review</strong> : a personalized 30-minute session where we walk through your audit results and build a custom action plan.</p>
 </div>
         """, unsafe_allow_html=True)
 
@@ -744,7 +744,7 @@ else:
             st.markdown("""
             <div class="metric-card">
                 <div class="metric-label">Enter your website above</div>
-                <div class="metric-value" style="color: #374151;">â€”</div>
+                <div class="metric-value" style="color: #374151;">:</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -754,14 +754,14 @@ else:
     st.markdown("")
     st.markdown('<div class="section-header">What You Will Discover</div>', unsafe_allow_html=True)
     st.markdown("""
-- **Your Online Visibility Score** â€” How often customers can actually find your business when they search
-- **How You Compare to Competitors** â€” See which competitors are winning in AI search results
-- **Specific Areas for Improvement** â€” Clear, jargon-free list of what is costing you customers
-- **Estimated Revenue Impact** â€” How much money these issues may be costing you each month
-- **Instant Action Plan** â€” Personalized fixes from AHS Nexus with clear timelines and pricing
+- **Your Online Visibility Score** : How often customers can actually find your business when they search
+- **How You Compare to Competitors** : See which competitors are winning in AI search results
+- **Specific Areas for Improvement** : Clear, jargon-free list of what is costing you customers
+- **Estimated Revenue Impact** : How much money these issues may be costing you each month
+- **Instant Action Plan** : Personalized fixes from AHS Nexus with clear timelines and pricing
     """)
 
 # Footer
 st.markdown("")
 st.markdown("---")
-st.caption("AHS Nexus Periscope v2.0 â€” AI Visibility & Business Audit Tracker. Built by Manus AI. For demonstration purposes only.")
+st.caption("AHS Nexus Periscope v2.0 : AI Visibility & Business Audit Tracker. Built by Manus AI. For demonstration purposes only.")
