@@ -1,6 +1,7 @@
 """
-AHS Nexus Periscope â€” AI Visibility & AEO Tracker
-Prototype v1.0 | Built for AHS Nexus by Manus AI
+AHS Nexus Periscope â€” AI Visibility & Business Audit Tracker
+Prototype v2.0 | Built for AHS Nexus by Manus AI
+Optimized for non-technical business owners.
 """
 
 import streamlit as st
@@ -8,6 +9,7 @@ import pandas as pd
 import random
 import hashlib
 import time
+import re
 from datetime import datetime
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -95,6 +97,79 @@ st.markdown("""
         border-bottom: 1px solid #1E293B;
     }
 
+    /* â”€â”€ AHS Nexus Remedial Box â”€â”€ */
+    .remedial-box {
+        background: linear-gradient(135deg, #064E3B 0%, #065F46 50%, #047857 100%);
+        border: 2px solid #10B981;
+        border-radius: 16px;
+        padding: 32px;
+        margin: 28px 0;
+        box-shadow: 0 0 40px rgba(16, 185, 129, 0.15);
+    }
+    .remedial-box h2 {
+        color: #10B981;
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 0 0 18px 0;
+    }
+    .remedial-box h3 {
+        color: #D1FAE5;
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 18px 0 8px 0;
+    }
+    .remedial-box p {
+        color: #ECFDF5;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0 0 6px 0;
+    }
+    .remedial-box .solution-item {
+        background: rgba(6, 78, 59, 0.6);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin: 10px 0;
+    }
+    .remedial-box .solution-item .fix-title {
+        color: #10B981;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+    }
+    .remedial-box .solution-item .fix-detail {
+        color: #D1FAE5;
+        font-size: 0.88rem;
+        line-height: 1.5;
+    }
+
+    /* â”€â”€ Email Form â”€â”€ */
+    .email-form-box {
+        background: rgba(6, 78, 59, 0.4);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 12px;
+        padding: 24px;
+        margin-top: 20px;
+    }
+    .email-form-box p {
+        color: #D1FAE5;
+        font-size: 0.95rem;
+        margin-bottom: 14px;
+    }
+
+    /* â”€â”€ Success Message â”€â”€ */
+    .success-flash {
+        background: #10B981;
+        color: #0B0F19;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-align: center;
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 16px;
+        animation: pulse 0.6s ease-in-out;
+    }
+
     /* â”€â”€ Streamlit Overrides â”€â”€ */
     div[data-testid="stButton"] button {
         background: linear-gradient(135deg, #10B981, #059669);
@@ -130,12 +205,6 @@ st.markdown("""
         border-radius: 8px;
     }
 
-    /* â”€â”€ Tables â”€â”€ */
-    .stDataFrame {
-        background: #111827 !important;
-        border-radius: 8px;
-    }
-
     /* â”€â”€ Sidebar hide â”€â”€ */
     header[data-testid="stHeader"] {
         background-color: #0B0F19 !important;
@@ -147,10 +216,38 @@ st.markdown("""
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Comprehensive Global Country List
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+COUNTRIES = [
+    # North America
+    "United States", "Canada", "Mexico",
+    # Europe
+    "United Kingdom", "Germany", "France", "Italy", "Spain", "Netherlands",
+    "Poland", "Belgium", "Sweden", "Norway", "Denmark", "Finland", "Portugal",
+    "Ireland", "Switzerland", "Austria", "Czech Republic", "Greece", "Romania",
+    "Ukraine",
+    # Asia
+    "India", "China", "Japan", "South Korea", "Singapore", "Malaysia",
+    "Thailand", "Indonesia", "Philippines", "Vietnam", "Bangladesh", "Pakistan",
+    "Sri Lanka", "Nepal", "Taiwan", "Hong Kong",
+    # Africa
+    "South Africa", "Nigeria", "Kenya", "Ghana", "Egypt", "Morocco",
+    "Tanzania", "Uganda", "Ethiopia", "Rwanda", "Senegal", "Ivory Coast",
+    "Cameroon", "Zambia", "Zimbabwe", "Botswana",
+    # South America
+    "Brazil", "Argentina", "Chile", "Colombia", "Peru", "Ecuador",
+    "Venezuela", "Uruguay",
+    # GCC / Middle East
+    "United Arab Emirates", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain",
+    "Oman", "Jordan", "Lebanon", "Israel",
+    # Oceania
+    "Australia", "New Zealand",
+]
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Utility: Deterministic pseudo-random from domain
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 def seed_from_domain(domain: str) -> int:
-    """Generate a deterministic seed from the domain string."""
     return int(hashlib.sha256(domain.encode()).hexdigest()[:8], 16)
 
 
@@ -165,11 +262,11 @@ def deterministic_int(seed: int, idx: int, lo: int = 0, hi: int = 100) -> int:
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Audit Engine â€” Simulates Realistic AEO Metrics
+# Audit Engine â€” Business-Friendly Metrics
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 AI_ENGINES = [
-    "ChatGPT (GPT-4)",
+    "ChatGPT",
     "Google AI Overviews",
     "Perplexity",
     "Gemini (Google)",
@@ -178,57 +275,40 @@ AI_ENGINES = [
 ]
 
 ENGINE_METRIC_COLS = [
-    "Mentions",
-    "Citations",
-    "Recommendations",
-    "Sentiment Score",
+    "How Often Your Brand Is Named",
+    "How Often Your Content Is Cited as a Source",
+    "How Often You Are Recommended to Buyers",
+    "Overall Reputation Score",
 ]
 
+# Business-friendly deficiency flags
 DEFICIENCY_POOL = [
-    "Missing structured schema.org/Product data on key landing pages",
-    "Lacks high-authority backlink references in public forums and review sites",
-    "Entity descriptions conflict across LinkedIn, Crunchbase, and official site",
-    "No dedicated FAQ or comparison page targeting buyer-intent queries",
-    "Thin evidence pages â€” claims lack case studies, ROI figures, or named methodology",
-    "AI-overview extraction blocked by aggressive paywall or login gate on content",
-    "No presence on G2, Capterra, or TrustRadius review ecosystems",
-    "Brand positioning inconsistent: website says 'X' while ads say 'Y'",
-    "Missing canonical URLs â€” duplicate content confuses AI citation algorithms",
-    "No Wikipedia or Wikidata entity entry for the company",
-    "Blog content outdated (last published >12 months ago)",
-    "Lacks vertical-specific content (no industry case studies or benchmarks)",
-    "No press mentions from Tier-1 tech publications in the past 6 months",
-    "Social proof insufficient â€” fewer than 50 verified reviews across platforms",
-    "Competitor brands appear 3x more frequently in AI-generated 'best' lists",
-    "No structured data markup for organization, product, or service pages",
-    "Customer testimonials are not publicly crawlable (behind login)",
-    "Missing comparison pages targeting 'X vs Y' buyer queries",
-    "No API documentation or developer portal indexed for technical queries",
-    "Lacks thought-leadership content (whitepapers, benchmarks, original research)",
+    "Website Loading Speed is below industry standard â€” visitors are leaving before the page loads.",
+    "Google Search Visibility is weak â€” your business does not appear on page 1 for key searches.",
+    "Booking Portal Setup is missing â€” customers cannot book or order directly from your website.",
+    "Your business description is inconsistent across Google, LinkedIn, and your website.",
+    "No customer reviews are visible on major review platforms like Google Reviews or Trustpilot.",
+    "Your website content has not been updated in over 6 months â€” search engines treat it as stale.",
+    "Missing a clear contact page or inquiry form â€” customers cannot easily reach your sales team.",
+    "No comparison or pricing page on your website â€” buyers go to competitors for that information.",
+    "Your social media accounts are inactive or do not link back to your website.",
+    "No case studies, testimonials, or success stories published on your website.",
+    "Your website is not mobile-friendly â€” over 60% of your visitors use phones.",
+    "No FAQ or help section on your website â€” customers are calling instead of finding answers online.",
+    "Your business is not listed on major directories like Google Business, Yelp, or industry-specific platforms.",
+    "Competitor brands are recommended 3 times more often in AI search results for your industry.",
+    "No press mentions or news coverage found in the past 6 months.",
+    "Your website does not clearly explain what you do within the first 5 seconds of visiting.",
+    "Missing a blog or news section â€” no way to demonstrate expertise to potential customers.",
+    "No clear call-to-action on your homepage â€” visitors do not know what to do next.",
+    "Your pricing or service details are not easy to find â€” customers must call or email to learn.",
+    "No video content on your website â€” competitors are using video to build trust faster.",
 ]
-
-VERDICT_POOLS = {
-    "strong": [
-        "Brand appears consistently across major AI engines with positive sentiment.",
-        "Structured data and entity signals are well-configured.",
-        "Competitive share-of-voice is above industry median.",
-    ],
-    "moderate": [
-        "Brand is present but inconsistently represented across AI platforms.",
-        "Some content pages lack the depth needed for AI citation.",
-        "Competitors are gaining ground in key query categories.",
-    ],
-    "weak": [
-        "Brand is largely invisible in AI-generated answers for core queries.",
-        "Critical entity signals are missing or conflicting.",
-        "Revenue leak risk is elevated â€” competitors dominate AI recommendations.",
-    ],
-}
 
 
 def run_audit(domain: str, country: str) -> dict:
     """
-    Execute the simulated AEO audit and return a structured result dict.
+    Execute the simulated business audit and return a structured result dict.
     All metrics are deterministically generated from the domain hash so
     the same input always yields the same output (reproducible prototype).
     """
@@ -242,10 +322,9 @@ def run_audit(domain: str, country: str) -> dict:
     prompt_coverage = round(deterministic_float(seed, 3, 10, 75), 1)
 
     # Revenue leak estimation
-    # Simulate vertical-based annual recurring revenue (ARR) proxy
     arr_proxy = rng.randint(500_000, 8_000_000)
     visibility_gap = (100 - overall_sov) / 100
-    monthly_leak = round(arr_proxy * visibility_gap * 0.08 / 12, 0)  # ~8% attribution to organic/AI
+    monthly_leak = round(arr_proxy * visibility_gap * 0.08 / 12, 0)
     annual_leak = round(monthly_leak * 12, 0)
 
     # Deficiencies â€” pick 3â€“7 based on score
@@ -259,7 +338,12 @@ def run_audit(domain: str, country: str) -> dict:
         verdict = "moderate"
     else:
         verdict = "weak"
-    verdict_text = rng.choice(VERDICT_POOLS[verdict])
+    verdict_texts = {
+        "strong": "Your brand is doing well online. However, there are still opportunities to grow your visibility and capture more customers.",
+        "moderate": "Your brand has some online presence but is missing key opportunities. Competitors are gaining ground and you are losing potential customers.",
+        "weak": "Your brand is largely invisible to potential customers searching online. You are at high risk of losing revenue to competitors who dominate search results.",
+    }
+    verdict_text = verdict_texts[verdict]
 
     # â”€â”€ Engine-by-Engine Matrix â”€â”€
     engine_rows = []
@@ -269,33 +353,32 @@ def run_audit(domain: str, country: str) -> dict:
         recommendations = deterministic_int(seed, 30 + i, 0, citations)
         sentiment = round(deterministic_float(seed, 40 + i, 30, 100), 1)
         engine_rows.append({
-            "AI Engine": engine,
-            "Mentions": mentions,
-            "Citations": citations,
-            "Recommendations": recommendations,
-            "Sentiment Score": sentiment,
+            "AI Platform": engine,
+            "How Often Your Brand Is Named": mentions,
+            "How Often Your Content Is Cited as a Source": citations,
+            "How Often You Are Recommended to Buyers": recommendations,
+            "Overall Reputation Score": sentiment,
         })
 
     # â”€â”€ Competitor Benchmarks â”€â”€
-    competitors = rng.sample(
-        ["AcmeSaaS", "VertexIO", "NimbusCloud", "DataForge", "CortexAI", "OptiFlow",
-         "PulseMetrics", "StratosData", "NexaWorks", "ClearSignal"],
-        k=min(5, len(["AcmeSaaS", "VertexIO", "NimbusCloud", "DataForge", "CortexAI",
-                       "OptiFlow", "PulseMetrics", "StratosData", "NexaWorks", "ClearSignal"]))
-    )
+    all_competitors = [
+        "AcmeSaaS", "VertexIO", "NimbusCloud", "DataForge", "CortexAI",
+        "OptiFlow", "PulseMetrics", "StratosData", "NexaWorks", "ClearSignal",
+    ]
+    competitors = rng.sample(all_competitors, k=5)
     competitor_rows = []
     for j, comp in enumerate(competitors):
         comp_sov = round(deterministic_float(seed, 50 + j, 8, 82), 1)
         competitor_rows.append({
-            "Competitor": comp,
-            "AI Share of Voice (%)": comp_sov,
-            "Citation Rate (%)": round(deterministic_float(seed, 60 + j, 5, 60), 1),
-            "Threat Level": "High" if comp_sov > overall_sov else ("Medium" if comp_sov > overall_sov * 0.7 else "Low"),
+            "Competitor Name": comp,
+            "Online Visibility Score (%)": comp_sov,
+            "How Often Their Content Is Cited (%)": round(deterministic_float(seed, 60 + j, 5, 60), 1),
+            "Threat to Your Business": "High" if comp_sov > overall_sov else ("Medium" if comp_sov > overall_sov * 0.7 else "Low"),
         })
-    competitor_rows.sort(key=lambda x: x["AI Share of Voice (%)"], reverse=True)
+    competitor_rows.sort(key=lambda x: x["Online Visibility Score (%)"], reverse=True)
 
     # â”€â”€ Timestamp â”€â”€
-    audit_ts = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    audit_ts = datetime.now().strftime("%Y-%m-%d %H:%M UTC")
 
     return {
         "domain": domain,
@@ -317,82 +400,110 @@ def run_audit(domain: str, country: str) -> dict:
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# AHS Nexus Remedial Solutions â€” Map deficiencies to fixes
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+SOLUTION_MAP = {
+    "Website Loading Speed": "AHS Nexus can install our high-performance hosting solution and optimize your website to load in under 2 seconds, reducing customer drop-off by up to 40%. Implementation: 48 hours, one-time setup fee with zero monthly overhead.",
+    "Google Search Visibility": "Our AEO Visibility Package ensures your business appears on page 1 for your top 20 search terms. We build optimized content pages and manage your Google Business profile. Starting at a flat monthly rate with guaranteed results.",
+    "Booking Portal Setup": "AHS Nexus can install our ready-made, secure booking and ordering plugin directly into your website within 48 hours for a flat fee with zero monthly overhead. Works on mobile and desktop.",
+    "business description is inconsistent": "Our Brand Consistency Audit and Fix service ensures your business name, description, contact info, and logo are identical across Google, LinkedIn, Facebook, Yelp, and 30+ other platforms. Completed in 5 business days.",
+    "customer reviews are not visible": "We set up an automated review request system that sends customers a link to review your business on Google and industry platforms after every purchase or service. Includes a public testimonials widget for your website.",
+    "content has not been updated": "AHS Nexus provides monthly content refreshes â€” new blog posts, updated service pages, and fresh case studies written by our team. Keeps search engines and AI platforms treating your site as current and authoritative.",
+    "contact page or inquiry form": "We build and deploy a custom inquiry form with automated email routing so every customer question reaches the right person on your team instantly. Includes spam protection and CRM integration.",
+    "comparison or pricing page": "Our sales team will create a professional comparison page and transparent pricing section on your website that helps buyers choose you over competitors. Delivered within 5 business days.",
+    "social media accounts are inactive": "AHS Nexus Social Media Management provides 3 posts per week across your key platforms, growing your following and driving traffic back to your website. Includes monthly performance reports.",
+    "case studies, testimonials": "Our content team interviews 3 of your happiest customers and produces professional case study pages with before/after results, quotes, and ROI figures. Each case study takes 10 business days.",
+    "not mobile-friendly": "We completely redesign your website to be mobile-first, ensuring it looks and works perfectly on phones and tablets. Modern design, fast loading, and ready for Google's mobile-first indexing.",
+    "FAQ or help section": "AHS Nexus builds a comprehensive FAQ page with the 15â€“25 questions your customers ask most. Reduces inbound calls by up to 60% and improves your search rankings.",
+    "not listed on major directories": "Our Directory Listing Service submits your business to Google Business, Yelp, Bing Places, Apple Maps, and 25+ industry-specific directories. Includes verification and optimization of each listing.",
+    "Competitor brands are recommended": "Our Competitive AEO Package monitors your top 5 competitors across all AI platforms and builds content strategies to ensure your brand is recommended first. Monthly reports and strategy sessions included.",
+    "press mentions or news coverage": "AHS Nexus PR Service secures placements in 3â€“5 industry publications and news outlets per quarter, building your brand authority and improving search visibility.",
+    "does not clearly explain what you do": "Our Homepage Rewrite Service delivers a new homepage that explains your value proposition in under 5 seconds, includes clear calls-to-action, and is optimized for both human visitors and AI search engines.",
+    "blog or news section": "AHS Nexus Content Engine publishes 4 expert articles per month in your industry, establishing you as a thought leader and steadily improving your search rankings over 90 days.",
+    "call-to-action on your homepage": "We audit your homepage and redesign the layout to include clear, prominent calls-to-action that guide visitors toward booking, contacting, or purchasing. Conversion rates typically increase by 25â€“50%.",
+    "pricing or service details are not easy to find": "Our Website Restructure service reorganizes your site navigation so pricing and services are one click away from the homepage. Reduces customer confusion and increases inquiry rates.",
+    "video content": "AHS Nexus Video Production creates 2 professional explainer videos per month for your website and social media. Videos increase time-on-site by 80% and build trust faster than text alone.",
+}
+
+
+def get_remedial_solutions(deficiencies: list) -> list:
+    """Match deficiencies to AHS Nexus solutions."""
+    solutions = []
+    for deficiency in deficiencies:
+        for keyword, solution in SOLUTION_MAP.items():
+            if keyword.lower() in deficiency.lower():
+                solutions.append({
+                    "issue": deficiency,
+                    "fix": solution,
+                })
+                break
+    return solutions
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Excel Export
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 def generate_excel(audit: dict) -> bytes:
-    """Generate an XLSX audit report using pandas + openpyxl."""
     import io
-    from openpyxl import load_workbook
-    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
     output = io.BytesIO()
 
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        # â”€â”€ Sheet 1: Overview â”€â”€
+        # Sheet 1: Overview
         overview_df = pd.DataFrame([
-            {"Metric": "Audited Domain", "Value": audit["domain"]},
+            {"Metric": "Website Audited", "Value": audit["domain"]},
             {"Metric": "Target Country", "Value": audit["country"]},
-            {"Metric": "Audit Timestamp", "Value": audit["audit_timestamp"]},
-            {"Metric": "AI Share of Voice (%)", "Value": audit["overall_sov"]},
-            {"Metric": "Citation Rate (%)", "Value": audit["citation_rate"]},
-            {"Metric": "Sentiment Accuracy (%)", "Value": audit["sentiment_accuracy"]},
-            {"Metric": "Prompt Coverage (%)", "Value": audit["prompt_coverage"]},
-            {"Metric": "Estimated Monthly Revenue Leak", "Value": f"${audit['monthly_revenue_leak']:,.0f}"},
-            {"Metric": "Estimated Annual Revenue Leak", "Value": f"${audit['annual_revenue_leak']:,.0f}"},
-            {"Metric": "Overall Verdict", "Value": audit["verdict_text"]},
+            {"Metric": "Audit Date", "Value": audit["audit_timestamp"]},
+            {"Metric": "Online Visibility Score", "Value": f"{audit['overall_sov']}%"},
+            {"Metric": "How Often Your Content Is Cited", "Value": f"{audit['citation_rate']}%"},
+            {"Metric": "Overall Reputation Score", "Value": f"{audit['sentiment_accuracy']}%"},
+            {"Metric": "How Often You Are Recommended to Buyers", "Value": f"{audit['prompt_coverage']}%"},
+            {"Metric": "Estimated Monthly Revenue Lost", "Value": f"${audit['monthly_revenue_leak']:,.0f}"},
+            {"Metric": "Estimated Annual Revenue Lost", "Value": f"${audit['annual_revenue_leak']:,.0f}"},
+            {"Metric": "Overall Assessment", "Value": audit["verdict_text"]},
         ])
         overview_df.to_excel(writer, sheet_name="Overview", index=False)
 
-        # â”€â”€ Sheet 2: Engine Matrix â”€â”€
+        # Sheet 2: AI Platform Results
         engine_df = pd.DataFrame(audit["engine_matrix"])
-        engine_df.to_excel(writer, sheet_name="Engine Matrix", index=False)
+        engine_df.to_excel(writer, sheet_name="AI Platform Results", index=False)
 
-        # â”€â”€ Sheet 3: Deficiencies â”€â”€
+        # Sheet 3: Areas for Improvement
         def_df = pd.DataFrame([
-            {"#": i + 1, "Deficiency": d} for i, d in enumerate(audit["deficiencies"])
+            {"#": i + 1, "Issue Found": d} for i, d in enumerate(audit["deficiencies"])
         ])
-        def_df.to_excel(writer, sheet_name="Deficiencies", index=False)
+        def_df.to_excel(writer, sheet_name="Areas for Improvement", index=False)
 
-        # â”€â”€ Sheet 4: Competitor Benchmarks â”€â”€
+        # Sheet 4: Competitor Comparison
         comp_df = pd.DataFrame(audit["competitors"])
-        comp_df.to_excel(writer, sheet_name="Competitors", index=False)
+        comp_df.to_excel(writer, sheet_name="Competitor Comparison", index=False)
 
-        # â”€â”€ Sheet 5: AHS Nexus Sales Pitch â”€â”€
-        pitch_lines = [
-            {"Line": "AHS Nexus Periscope â€” Executive Summary"},
+        # Sheet 5: AHS Nexus Recommendations
+        solutions = get_remedial_solutions(audit["deficiencies"])
+        pitch_rows = [{"Line": "AHS Nexus Periscope â€” Your Personalized Action Plan"}, {"Line": ""}]
+        pitch_rows.append({"Line": f"Website: {audit['domain']}"})
+        pitch_rows.append({"Line": f"Date: {audit['audit_timestamp']}"})
+        pitch_rows.append({"Line": ""})
+        pitch_rows.append({"Line": "Based on your audit results, here is what AHS Nexus recommends:"})
+        pitch_rows.append({"Line": ""})
+        for i, s in enumerate(solutions, 1):
+            pitch_rows.append({"Line": f"{i}. ISSUE: {s['issue']}"})
+            pitch_rows.append({"Line": f"   SOLUTION: {s['fix']}"})
+            pitch_rows.append({"Line": ""})
+        if not solutions:
+            pitch_rows.append({"Line": "Your website is performing well! AHS Nexus can help you maintain this advantage with our ongoing monitoring service."})
+        pitch_rows.extend([
             {"Line": ""},
-            {"Line": f"Domain Audited: {audit['domain']}"},
-            {"Line": f"Audit Date: {audit['audit_timestamp']}"},
+            {"Line": "Why AHS Nexus?"},
+            {"Line": "  - Continuous AI visibility monitoring across all major AI platforms"},
+            {"Line": "  - Quick implementation â€” most fixes deployed within 48 hours"},
+            {"Line": "  - Flat-fee pricing with no hidden costs or long-term contracts"},
+            {"Line": "  - Dedicated account manager for every client"},
             {"Line": ""},
-            {"Line": "Dear Executive Team,"},
-            {"Line": ""},
-            {"Line": f"Your brand's current AI Share of Voice stands at just {audit['overall_sov']}%, meaning that when B2B buyers"},
-            {"Line": f"ask AI assistants like ChatGPT, Perplexity, or Gemini about solutions in your category, your company is"},
-            {"Line": f"missing from the conversation {round(100 - audit['overall_sov'], 1)}% of the time."},
-            {"Line": ""},
-            {"Line": f"This invisibility translates to an estimated ${audit['monthly_revenue_leak']:,.0f} per month in lost revenue â€”"},
-            {"Line": f"or ${audit['annual_revenue_leak']:,.0f} annually â€” as competitors dominate AI-generated recommendations."},
-            {"Line": ""},
-            {"Line": "Key Findings:"},
-        ]
-        for i, d in enumerate(audit["deficiencies"][:5], 1):
-            pitch_lines.append({"Line": f"  {i}. {d}"})
-
-        pitch_lines.extend([
-            {"Line": ""},
-            {"Line": "Why AHS Nexus Periscope?"},
-            {"Line": "  â€¢ Continuous AI visibility monitoring across all major LLM platforms"},
-            {"Line": "  â€¢ Automated deficiency detection with prioritized fix recommendations"},
-            {"Line": "  â€¢ Competitor benchmarking and share-of-voice tracking"},
-            {"Line": "  â€¢ Dedicated AEO strategist onboarding within 48 hours"},
-            {"Line": ""},
-            {"Line": "Next Steps: Schedule a 30-minute Periscope Deep Dive to review your full audit results"},
-            {"Line": "and receive a customized 90-day visibility improvement roadmap."},
-            {"Line": ""},
-            {"Line": "â€” AHS Nexus Sales Team"},
+            {"Line": "Contact us at hello@ahnexus.com to schedule your free architecture review."},
         ])
-        pitch_df = pd.DataFrame(pitch_lines)
-        pitch_df.to_excel(writer, sheet_name="AHS Nexus Pitch", index=False)
+        pitch_df = pd.DataFrame(pitch_rows)
+        pitch_df.to_excel(writer, sheet_name="AHS Nexus Action Plan", index=False)
 
     return output.getvalue()
 
@@ -405,7 +516,7 @@ def generate_excel(audit: dict) -> bytes:
 st.markdown("""
 <div class="main-header">
     <h1>ðŸ”­ AHS Nexus Periscope</h1>
-    <p>AI Visibility & Answer Engine Optimization Tracker â€” Prototype v1.0</p>
+    <p>Find Out What Potential Customers See (or Don't See) When They Search for Your Business</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -416,16 +527,15 @@ st.markdown('<div class="input-section">', unsafe_allow_html=True)
 col1, col2 = st.columns([3, 1])
 with col1:
     domain_input = st.text_input(
-        "Domain URL",
-        placeholder="e.g. acme-saas.com",
+        "Your Website Address",
+        placeholder="e.g. yourbusiness.com",
         value="",
         key="domain_input",
     )
 with col2:
     country_input = st.selectbox(
-        "Target Country",
-        options=["United States", "United Kingdom", "Canada", "Australia", "Germany",
-                 "India", "Singapore", "Netherlands", "France", "Japan"],
+        "Where Your Customers Are",
+        options=COUNTRIES,
         index=0,
         key="country_input",
     )
@@ -433,20 +543,20 @@ st.markdown('</div>', unsafe_allow_html=True)
 
 # Run button
 btn_col1, btn_col2 = st.columns([1, 4])
-run_clicked = btn_col1.button("Run AI Audit", use_container_width=True)
+run_clicked = btn_col1.button("Run Free Audit", use_container_width=True)
 
 if run_clicked:
     if not domain_input.strip():
-        st.error("Please enter a domain URL to audit.")
+        st.error("Please enter your website address to begin the audit.")
     else:
-        with st.spinner("Auditing AI visibility across 6 search engines..."):
-            time.sleep(1.5)  # Simulate processing
+        with st.spinner("Scanning your online visibility across 6 AI search platforms..."):
+            time.sleep(1.5)
             audit_result = run_audit(domain_input.strip(), country_input)
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         # OVERVIEW METRIC CARDS
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        st.markdown('<div class="section-header">ðŸ“Š Audit Overview</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Your Visibility Scorecard</div>', unsafe_allow_html=True)
 
         sov_color = "metric-emerald" if audit_result["overall_sov"] >= 50 else (
             "metric-gold" if audit_result["overall_sov"] >= 25 else "metric-coral"
@@ -457,7 +567,7 @@ if run_clicked:
         with m1:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-label">AI Share of Voice</div>
+                <div class="metric-label">Online Visibility Score</div>
                 <div class="metric-value {sov_color}">{audit_result['overall_sov']}%</div>
             </div>
             """, unsafe_allow_html=True)
@@ -465,7 +575,7 @@ if run_clicked:
         with m2:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-label">Citation Rate</div>
+                <div class="metric-label">How Often Cited as a Source</div>
                 <div class="metric-value metric-blue">{audit_result['citation_rate']}%</div>
             </div>
             """, unsafe_allow_html=True)
@@ -473,7 +583,7 @@ if run_clicked:
         with m3:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-label">Est. Monthly Revenue Leak</div>
+                <div class="metric-label">Estimated Monthly Revenue Lost</div>
                 <div class="metric-value metric-coral">${audit_result['monthly_revenue_leak']:,.0f}</div>
             </div>
             """, unsafe_allow_html=True)
@@ -481,25 +591,26 @@ if run_clicked:
         with m4:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-label">Est. Annual Revenue Leak</div>
+                <div class="metric-label">Estimated Annual Revenue Lost</div>
                 <div class="metric-value metric-coral">${audit_result['annual_revenue_leak']:,.0f}</div>
             </div>
             """, unsafe_allow_html=True)
 
         # Verdict banner
         verdict_emoji = {"strong": "âœ…", "moderate": "âš ï¸", "weak": "ðŸš¨"}[audit_result["verdict"]]
-        st.info(f"{verdict_emoji} **Verdict:** {audit_result['verdict_text']}")
+        st.info(f"{verdict_emoji} **Assessment:** {audit_result['verdict_text']}")
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # ENGINE-BY-ENGINE MATRIX
+        # AI PLATFORM RESULTS
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        st.markdown('<div class="section-header">ðŸ¤– Engine-by-Engine Visibility Matrix</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">How You Appear on Major AI Search Platforms</div>', unsafe_allow_html=True)
+        st.caption("This table shows how often your business is mentioned, cited, or recommended when customers ask AI assistants about solutions in your industry.")
 
         engine_df = pd.DataFrame(audit_result["engine_matrix"])
         st.dataframe(
             engine_df.style.apply(
-                lambda row: ["background-color: rgba(16, 185, 129, 0.15)" if row["Sentiment Score"] >= 70
-                             else "background-color: rgba(239, 68, 68, 0.15)" if row["Sentiment Score"] < 50
+                lambda row: ["background-color: rgba(16, 185, 129, 0.15)" if row["Overall Reputation Score"] >= 70
+                             else "background-color: rgba(239, 68, 68, 0.15)" if row["Overall Reputation Score"] < 50
                              else "" for _ in row],
                 axis=1,
             ),
@@ -508,17 +619,19 @@ if run_clicked:
         )
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # DEFICIENCIES
+        # AREAS FOR IMPROVEMENT
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        st.markdown('<div class="section-header">ðŸ” Identified Deficiencies</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Areas That Need Improvement</div>', unsafe_allow_html=True)
+        st.caption("These are the specific issues we found that are hurting your online visibility and costing you potential customers.")
 
         for i, d in enumerate(audit_result["deficiencies"], 1):
             st.markdown(f"- **{i}.** {d}")
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # COMPETITOR BENCHMARK TABLE
+        # COMPETITOR COMPARISON
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        st.markdown('<div class="section-header">ðŸ“ˆ Competitor Benchmark Table</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Competitor Comparison</div>', unsafe_allow_html=True)
+        st.caption("These are businesses similar to yours. Their scores show how they are outperforming you in AI search results.")
 
         comp_df = pd.DataFrame(audit_result["competitors"])
 
@@ -533,7 +646,7 @@ if run_clicked:
         st.dataframe(
             comp_df.style.map(
                 threat_color,
-                subset=["Threat Level"],
+                subset=["Threat to Your Business"],
             ),
             use_container_width=True,
             hide_index=True,
@@ -542,38 +655,113 @@ if run_clicked:
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         # EXPORT BUTTON
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        st.markdown('<div class="section-header">ðŸ“¤ Export</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Download Your Full Report</div>', unsafe_allow_html=True)
 
         excel_bytes = generate_excel(audit_result)
-        filename = f"AHS_Periscope_Audit_{audit_result['domain'].replace('.', '_')}_{audit_result['audit_timestamp'][:10]}.xlsx"
+        filename = f"AHS_Periscope_Report_{audit_result['domain'].replace('.', '_')}_{audit_result['audit_timestamp'][:10]}.xlsx"
 
         st.download_button(
-            label="Export Audit Report to Excel",
+            label="Download Full Audit Report (Excel)",
             data=excel_bytes,
             file_name=filename,
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             use_container_width=True,
         )
 
-        st.caption("Export includes: Overview metrics, Engine Matrix, Deficiencies, Competitor Benchmarks, and a generated AHS Nexus sales pitch.")
+        st.caption("Your report includes: Visibility Scorecard, AI Platform Results, Areas for Improvement, Competitor Comparison, and a personalized AHS Nexus Action Plan.")
+
+        # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        # AHS NEXUS REMEDIAL SOLUTIONS
+        # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        solutions = get_remedial_solutions(audit_result["deficiencies"])
+
+        st.markdown("")
+        st.markdown("""
+<div class="remedial-box">
+    <h2>ðŸš€ Immediate Fixes by AHS Nexus</h2>
+    <p>Based on the issues found in your audit, here is exactly what we can fix for you â€” and how fast:</p>
+""", unsafe_allow_html=True)
+
+        if solutions:
+            for s in solutions:
+                st.markdown(f"""
+<div class="solution-item">
+    <div class="fix-title">ðŸ”§ {s['issue'][:100]}{'...' if len(s['issue']) > 100 else ''}</div>
+    <div class="fix-detail">{s['fix']}</div>
+</div>
+                """, unsafe_allow_html=True)
+        else:
+            st.markdown("""
+<div class="solution-item">
+    <div class="fix-detail">Your website is performing well! AHS Nexus can help you maintain this advantage with our ongoing monitoring and growth service. Contact us below to learn more.</div>
+</div>
+            """, unsafe_allow_html=True)
+
+        # â”€â”€ Interactive Email Booking Form â”€â”€
+        st.markdown("""
+<div class="email-form-box">
+    <p>ðŸ“¬ Enter your email below and our team will reach out within 24 hours to schedule your <strong>Free Architecture Review</strong> â€” a personalized 30-minute session where we walk through your audit results and build a custom action plan.</p>
+</div>
+        """, unsafe_allow_html=True)
+
+        email_col1, email_col2 = st.columns([3, 1])
+        with email_col1:
+            email_input = st.text_input(
+                "Your Email Address",
+                placeholder="you@yourbusiness.com",
+                key="email_input",
+                label_visibility="collapsed",
+            )
+        with email_col2:
+            book_clicked = st.button(
+                "Book Free Review",
+                use_container_width=True,
+                key="book_button",
+            )
+
+        if book_clicked:
+            if not email_input.strip():
+                st.warning("Please enter your email address to book your review.")
+            elif not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email_input.strip()):
+                st.warning("Please enter a valid email address (e.g., you@yourbusiness.com).")
+            else:
+                st.markdown(f"""
+<div class="success-flash">
+    âœ… Success! Your Free Architecture Review request has been submitted.<br>
+    An AHS Nexus team member will contact you at <strong>{email_input.strip()}</strong> within 24 hours.
+</div>
+                """, unsafe_allow_html=True)
+
+        st.markdown("</div>", unsafe_allow_html=True)
 
 else:
     # â”€â”€ Default state: show empty placeholder â”€â”€
-    st.markdown('<div class="section-header">Awaiting Audit Input</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">Ready to Begin Your Free Audit</div>', unsafe_allow_html=True)
 
     m1, m2, m3, m4 = st.columns(4)
     for col in [m1, m2, m3, m4]:
         with col:
             st.markdown("""
             <div class="metric-card">
-                <div class="metric-label">Enter a domain above</div>
+                <div class="metric-label">Enter your website above</div>
                 <div class="metric-value" style="color: #374151;">â€”</div>
             </div>
             """, unsafe_allow_html=True)
 
-    st.info("Enter a domain URL and target country above, then click **Run AI Audit** to begin.")
+    st.info("Enter your website address and select where your customers are located above, then click **Run Free Audit** to begin.")
+
+    # Show what the user will get
+    st.markdown("")
+    st.markdown('<div class="section-header">What You Will Discover</div>', unsafe_allow_html=True)
+    st.markdown("""
+- **Your Online Visibility Score** â€” How often customers can actually find your business when they search
+- **How You Compare to Competitors** â€” See which competitors are winning in AI search results
+- **Specific Areas for Improvement** â€” Clear, jargon-free list of what is costing you customers
+- **Estimated Revenue Impact** â€” How much money these issues may be costing you each month
+- **Instant Action Plan** â€” Personalized fixes from AHS Nexus with clear timelines and pricing
+    """)
 
 # Footer
 st.markdown("")
 st.markdown("---")
-st.caption("AHS Nexus Periscope v1.0 â€” AI Visibility & AEO Tracker Prototype. Built by Manus AI. For demonstration purposes only.")
+st.caption("AHS Nexus Periscope v2.0 â€” AI Visibility & Business Audit Tracker. Built by Manus AI. For demonstration purposes only.")
