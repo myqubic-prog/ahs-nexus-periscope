@@ -1,7 +1,8 @@
 """
 AHS Nexus Periscope â€” AI Visibility & Business Audit Tracker
-Prototype v2.0 | Built for AHS Nexus by Manus AI
-Optimized for non-technical business owners.
+Prototype v3.0 | Built for AHS Nexus by Manus AI
+THEME-SAFE ARCHITECTURE: All styling uses Streamlit native CSS custom properties.
+Text never disappears in light or dark mode.
 """
 
 import streamlit as st
@@ -23,19 +24,21 @@ st.set_page_config(
 )
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Custom CSS â€” Obsidian + Emerald/Coral Theme
+# Theme-Safe CSS Architecture
+# All colors bind to Streamlit's native CSS custom properties.
+# Hardcoded dark-on-dark or light-on-light is eliminated.
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-    /* â”€â”€ Global Background & Font â”€â”€ */
+    /* â”€â”€ GLOBAL: bind to Streamlit theme variables â”€â”€ */
     .stApp {
-        background-color: #0B0F19;
         font-family: 'Inter', sans-serif;
+        background-color: var(--background-color, #ffffff);
     }
 
-    /* â”€â”€ Header Title â”€â”€ */
+    /* â”€â”€ HEADER â”€â”€ */
     .main-header {
         text-align: center;
         padding: 10px 0 5px 0;
@@ -48,56 +51,60 @@ st.markdown("""
         margin: 0;
     }
     .main-header p {
-        color: #94A3B8;
+        color: var(--text-color, #1E293B);
+        opacity: 0.7;
         font-size: 1rem;
         margin: 4px 0 0 0;
     }
 
-    /* â”€â”€ Input Section â”€â”€ */
+    /* â”€â”€ INPUT SECTION CONTAINER â”€â”€ */
     .input-section {
-        background: linear-gradient(135deg, #111827 0%, #0F172A 100%);
-        border: 1px solid #1E293B;
+        background-color: var(--secondary-background-color, #f8f9fa);
+        border: 1px solid var(--border-color, #e0e0e0);
         border-radius: 12px;
         padding: 24px;
         margin-bottom: 24px;
     }
 
-    /* â”€â”€ Metric Cards â”€â”€ */
-    .metric-card {
-        background: linear-gradient(135deg, #111827 0%, #0F172A 100%);
-        border: 1px solid #1E293B;
-        border-radius: 12px;
-        padding: 20px;
-        text-align: center;
-        height: 100%;
+    /* â”€â”€ BOUNDED CONTENT SUB-CONTAINER â”€â”€
+       Used to wrap any custom HTML so text inherits
+       the correct theme foreground color. */
+    .bounded-sub {
+        color: var(--text-color, #1E293B);
+        padding: 12px;
+        border-left: 4px solid #10B981;
+        background-color: var(--secondary-background-color, #f8f9fa);
+        border-radius: 0 8px 8px 0;
+        margin: 10px 0;
     }
-    .metric-card .metric-value {
-        font-size: 2.4rem;
-        font-weight: 700;
-        margin: 8px 0;
+    .bounded-sub p,
+    .bounded-sub span,
+    .bounded-sub div {
+        color: var(--text-color, #1E293B);
     }
-    .metric-card .metric-label {
-        color: #94A3B8;
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 1px;
+    .bounded-sub strong {
+        color: var(--text-color, #1E293B);
     }
-    .metric-emerald { color: #10B981; }
-    .metric-coral { color: #EF4444; }
-    .metric-gold { color: #F59E0B; }
-    .metric-blue { color: #3B82F6; }
 
-    /* â”€â”€ Section Headers â”€â”€ */
+    /* â”€â”€ METRIC VALUE COLORS (always visible on any bg) â”€â”€ */
+    .metric-emerald { color: #10B981; }
+    .metric-coral   { color: #EF4444; }
+    .metric-gold    { color: #D97706; }
+    .metric-blue    { color: #2563EB; }
+
+    /* â”€â”€ SECTION HEADER (native-like, no hardcoded bg) â”€â”€ */
     .section-header {
-        color: #E2E8F0;
+        color: var(--text-color, #1E293B);
         font-size: 1.1rem;
         font-weight: 600;
         margin: 28px 0 14px 0;
         padding-bottom: 8px;
-        border-bottom: 1px solid #1E293B;
+        border-bottom: 2px solid #10B981;
     }
 
-    /* â”€â”€ AHS Nexus Remedial Box â”€â”€ */
+    /* â”€â”€ AHS NEXUS REMEDIAL BOX â”€â”€
+       Green box has its own explicit white/cream text
+       because it overrides the page background. */
     .remedial-box {
         background: linear-gradient(135deg, #064E3B 0%, #065F46 50%, #047857 100%);
         border: 2px solid #10B981;
@@ -143,7 +150,7 @@ st.markdown("""
         line-height: 1.5;
     }
 
-    /* â”€â”€ Email Form â”€â”€ */
+    /* â”€â”€ EMAIL FORM BOX (inside remedial green box) â”€â”€ */
     .email-form-box {
         background: rgba(6, 78, 59, 0.4);
         border: 1px solid rgba(16, 185, 129, 0.25);
@@ -157,7 +164,7 @@ st.markdown("""
         margin-bottom: 14px;
     }
 
-    /* â”€â”€ Success Message â”€â”€ */
+    /* â”€â”€ SUCCESS FLASH â”€â”€ */
     .success-flash {
         background: #10B981;
         color: #0B0F19;
@@ -167,10 +174,9 @@ st.markdown("""
         padding: 18px;
         border-radius: 10px;
         margin-top: 16px;
-        animation: pulse 0.6s ease-in-out;
     }
 
-    /* â”€â”€ Streamlit Overrides â”€â”€ */
+    /* â”€â”€ STREAMLIT BUTTON OVERRIDES â”€â”€ */
     div[data-testid="stButton"] button {
         background: linear-gradient(135deg, #10B981, #059669);
         color: #0B0F19;
@@ -185,30 +191,11 @@ st.markdown("""
         color: #0B0F19;
     }
     div[data-testid="stButton"] button:disabled {
-        background: #374151 !important;
-        color: #9CA3AF !important;
+        background: #9CA3AF !important;
+        color: #F3F4F6 !important;
     }
 
-    .stTextInput > div > div > input {
-        background-color: #111827;
-        border: 1px solid #374151;
-        color: #E2E8F0;
-        border-radius: 8px;
-    }
-    .stTextInput > div > div > input:focus {
-        border-color: #10B981;
-    }
-    .stSelectbox > div > div > div {
-        background-color: #111827;
-        border: 1px solid #374151;
-        color: #E2E8F0;
-        border-radius: 8px;
-    }
-
-    /* â”€â”€ Sidebar hide â”€â”€ */
-    header[data-testid="stHeader"] {
-        background-color: #0B0F19 !important;
-    }
+    /* â”€â”€ HEADER FOOTER HIDE â”€â”€ */
     #MainMenu { visibility: hidden; }
     footer { visibility: hidden; }
 </style>
@@ -274,13 +261,6 @@ AI_ENGINES = [
     "Claude (Anthropic)",
 ]
 
-ENGINE_METRIC_COLS = [
-    "How Often Your Brand Is Named",
-    "How Often Your Content Is Cited as a Source",
-    "How Often You Are Recommended to Buyers",
-    "Overall Reputation Score",
-]
-
 # Business-friendly deficiency flags
 DEFICIENCY_POOL = [
     "Website Loading Speed is below industry standard â€” visitors are leaving before the page loads.",
@@ -307,11 +287,7 @@ DEFICIENCY_POOL = [
 
 
 def run_audit(domain: str, country: str) -> dict:
-    """
-    Execute the simulated business audit and return a structured result dict.
-    All metrics are deterministically generated from the domain hash so
-    the same input always yields the same output (reproducible prototype).
-    """
+    """Execute the simulated business audit and return a structured result dict."""
     seed = seed_from_domain(domain)
     rng = random.Random(seed)
 
@@ -354,10 +330,10 @@ def run_audit(domain: str, country: str) -> dict:
         sentiment = round(deterministic_float(seed, 40 + i, 30, 100), 1)
         engine_rows.append({
             "AI Platform": engine,
-            "How Often Your Brand Is Named": mentions,
-            "How Often Your Content Is Cited as a Source": citations,
-            "How Often You Are Recommended to Buyers": recommendations,
-            "Overall Reputation Score": sentiment,
+            "Brand Mentions": mentions,
+            "Content Cited": citations,
+            "Recommended to Buyers": recommendations,
+            "Reputation Score": sentiment,
         })
 
     # â”€â”€ Competitor Benchmarks â”€â”€
@@ -370,12 +346,12 @@ def run_audit(domain: str, country: str) -> dict:
     for j, comp in enumerate(competitors):
         comp_sov = round(deterministic_float(seed, 50 + j, 8, 82), 1)
         competitor_rows.append({
-            "Competitor Name": comp,
-            "Online Visibility Score (%)": comp_sov,
-            "How Often Their Content Is Cited (%)": round(deterministic_float(seed, 60 + j, 5, 60), 1),
-            "Threat to Your Business": "High" if comp_sov > overall_sov else ("Medium" if comp_sov > overall_sov * 0.7 else "Low"),
+            "Competitor": comp,
+            "Visibility Score (%)": comp_sov,
+            "Content Cited (%)": round(deterministic_float(seed, 60 + j, 5, 60), 1),
+            "Threat Level": "High" if comp_sov > overall_sov else ("Medium" if comp_sov > overall_sov * 0.7 else "Low"),
         })
-    competitor_rows.sort(key=lambda x: x["Online Visibility Score (%)"], reverse=True)
+    competitor_rows.sort(key=lambda x: x["Visibility Score (%)"], reverse=True)
 
     # â”€â”€ Timestamp â”€â”€
     audit_ts = datetime.now().strftime("%Y-%m-%d %H:%M UTC")
@@ -508,9 +484,9 @@ def generate_excel(audit: dict) -> bytes:
     return output.getvalue()
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 # Streamlit App Layout
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 # Header
 st.markdown("""
@@ -554,99 +530,106 @@ if run_clicked:
             audit_result = run_audit(domain_input.strip(), country_input)
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # OVERVIEW METRIC CARDS
+        # OVERVIEW METRIC CARDS â€” NATIVE st.metric
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         st.markdown('<div class="section-header">Your Visibility Scorecard</div>', unsafe_allow_html=True)
 
-        sov_color = "metric-emerald" if audit_result["overall_sov"] >= 50 else (
-            "metric-gold" if audit_result["overall_sov"] >= 25 else "metric-coral"
-        )
-
         m1, m2, m3, m4 = st.columns(4)
 
+        sov_color = "ðŸŸ¢" if audit_result["overall_sov"] >= 50 else (
+            "ðŸŸ¡" if audit_result["overall_sov"] >= 25 else "ðŸ”´"
+        )
+
         with m1:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">Online Visibility Score</div>
-                <div class="metric-value {sov_color}">{audit_result['overall_sov']}%</div>
-            </div>
-            """, unsafe_allow_html=True)
-
+            st.metric(
+                label="Online Visibility Score",
+                value=f"{audit_result['overall_sov']}% {sov_color}",
+                help="How often your business appears in AI search results compared to competitors.",
+            )
         with m2:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">How Often Cited as a Source</div>
-                <div class="metric-value metric-blue">{audit_result['citation_rate']}%</div>
-            </div>
-            """, unsafe_allow_html=True)
-
+            st.metric(
+                label="How Often Cited as a Source",
+                value=f"{audit_result['citation_rate']}%",
+                help="Percentage of AI responses that cite your website content.",
+            )
         with m3:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">Estimated Monthly Revenue Lost</div>
-                <div class="metric-value metric-coral">${audit_result['monthly_revenue_leak']:,.0f}</div>
-            </div>
-            """, unsafe_allow_html=True)
-
+            st.metric(
+                label="Estimated Monthly Revenue Lost",
+                value=f"${audit_result['monthly_revenue_leak']:,.0f}",
+                help="Estimated monthly revenue lost due to low AI search visibility.",
+            )
         with m4:
-            st.markdown(f"""
-            <div class="metric-card">
-                <div class="metric-label">Estimated Annual Revenue Lost</div>
-                <div class="metric-value metric-coral">${audit_result['annual_revenue_leak']:,.0f}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            st.metric(
+                label="Estimated Annual Revenue Lost",
+                value=f"${audit_result['annual_revenue_leak']:,.0f}",
+                help="Projected annual revenue loss if visibility issues are not addressed.",
+            )
 
-        # Verdict banner
+        # Verdict banner â€” bounded sub-container
         verdict_emoji = {"strong": "âœ…", "moderate": "âš ï¸", "weak": "ðŸš¨"}[audit_result["verdict"]]
-        st.info(f"{verdict_emoji} **Assessment:** {audit_result['verdict_text']}")
+        st.markdown(f"""
+<div class="bounded-sub">
+    <strong>{verdict_emoji} Assessment:</strong> {audit_result['verdict_text']}
+</div>
+        """, unsafe_allow_html=True)
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # AI PLATFORM RESULTS
+        # AI PLATFORM RESULTS â€” NATIVE st.dataframe
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         st.markdown('<div class="section-header">How You Appear on Major AI Search Platforms</div>', unsafe_allow_html=True)
         st.caption("This table shows how often your business is mentioned, cited, or recommended when customers ask AI assistants about solutions in your industry.")
 
         engine_df = pd.DataFrame(audit_result["engine_matrix"])
+
+        def threat_color_engine(val):
+            if val >= 70:
+                return "background-color: rgba(16, 185, 129, 0.15); color: var(--text-color, #1E293B);"
+            elif val < 50:
+                return "background-color: rgba(239, 68, 68, 0.15); color: var(--text-color, #1E293B);"
+            else:
+                return ""
+
         st.dataframe(
-            engine_df.style.apply(
-                lambda row: ["background-color: rgba(16, 185, 129, 0.15)" if row["Overall Reputation Score"] >= 70
-                             else "background-color: rgba(239, 68, 68, 0.15)" if row["Overall Reputation Score"] < 50
-                             else "" for _ in row],
-                axis=1,
+            engine_df.style.map(
+                threat_color_engine,
+                subset=["Reputation Score"],
             ),
             use_container_width=True,
             hide_index=True,
         )
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # AREAS FOR IMPROVEMENT
+        # AREAS FOR IMPROVEMENT â€” NATIVE st.code block
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         st.markdown('<div class="section-header">Areas That Need Improvement</div>', unsafe_allow_html=True)
         st.caption("These are the specific issues we found that are hurting your online visibility and costing you potential customers.")
 
+        deficiency_text = ""
         for i, d in enumerate(audit_result["deficiencies"], 1):
-            st.markdown(f"- **{i}.** {d}")
+            deficiency_text += f"{i}. {d}\n\n"
+
+        st.code(deficiency_text.strip(), language="text")
 
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-        # COMPETITOR COMPARISON
+        # COMPETITOR COMPARISON â€” NATIVE st.dataframe
         # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         st.markdown('<div class="section-header">Competitor Comparison</div>', unsafe_allow_html=True)
         st.caption("These are businesses similar to yours. Their scores show how they are outperforming you in AI search results.")
 
         comp_df = pd.DataFrame(audit_result["competitors"])
 
-        def threat_color(val):
+        def threat_color_comp(val):
             if val == "High":
-                return "background-color: rgba(239, 68, 68, 0.25); color: #EF4444;"
+                return "background-color: rgba(239, 68, 68, 0.25); color: var(--text-color, #1E293B); font-weight: bold;"
             elif val == "Medium":
-                return "background-color: rgba(245, 158, 11, 0.2); color: #F59E0B;"
+                return "background-color: rgba(245, 158, 11, 0.2); color: var(--text-color, #1E293B);"
             else:
-                return "background-color: rgba(16, 185, 129, 0.2); color: #10B981;"
+                return "background-color: rgba(16, 185, 129, 0.2); color: var(--text-color, #1E293B);"
 
         st.dataframe(
             comp_df.style.map(
-                threat_color,
-                subset=["Threat to Your Business"],
+                threat_color_comp,
+                subset=["Threat Level"],
             ),
             use_container_width=True,
             hide_index=True,
@@ -686,7 +669,7 @@ if run_clicked:
             for s in solutions:
                 st.markdown(f"""
 <div class="solution-item">
-    <div class="fix-title">ðŸ”§ {s['issue'][:100]}{'...' if len(s['issue']) > 100 else ''}</div>
+    <div class="fix-title">ðŸ”§ {s['issue'][:120]}{'...' if len(s['issue']) > 120 else ''}</div>
     <div class="fix-detail">{s['fix']}</div>
 </div>
                 """, unsafe_allow_html=True)
@@ -739,29 +722,31 @@ else:
     st.markdown('<div class="section-header">Ready to Begin Your Free Audit</div>', unsafe_allow_html=True)
 
     m1, m2, m3, m4 = st.columns(4)
-    for col in [m1, m2, m3, m4]:
-        with col:
-            st.markdown("""
-            <div class="metric-card">
-                <div class="metric-label">Enter your website above</div>
-                <div class="metric-value" style="color: #374151;">â€”</div>
-            </div>
-            """, unsafe_allow_html=True)
+    with m1:
+        st.metric(label="Online Visibility Score", value="â€”", help="Enter your website to see your score.")
+    with m2:
+        st.metric(label="How Often Cited", value="â€”", help="Enter your website to see citation data.")
+    with m3:
+        st.metric(label="Monthly Revenue Impact", value="â€”", help="Enter your website to estimate revenue impact.")
+    with m4:
+        st.metric(label="Annual Revenue Impact", value="â€”", help="Enter your website to estimate annual impact.")
 
     st.info("Enter your website address and select where your customers are located above, then click **Run Free Audit** to begin.")
 
-    # Show what the user will get
+    # Show what the user will get â€” bounded sub-container
     st.markdown("")
     st.markdown('<div class="section-header">What You Will Discover</div>', unsafe_allow_html=True)
     st.markdown("""
+<div class="bounded-sub">
 - **Your Online Visibility Score** â€” How often customers can actually find your business when they search
 - **How You Compare to Competitors** â€” See which competitors are winning in AI search results
 - **Specific Areas for Improvement** â€” Clear, jargon-free list of what is costing you customers
 - **Estimated Revenue Impact** â€” How much money these issues may be costing you each month
 - **Instant Action Plan** â€” Personalized fixes from AHS Nexus with clear timelines and pricing
-    """)
+</div>
+    """, unsafe_allow_html=True)
 
 # Footer
 st.markdown("")
 st.markdown("---")
-st.caption("AHS Nexus Periscope v2.0 â€” AI Visibility & Business Audit Tracker. Built by Manus AI. For demonstration purposes only.")
+st.caption("AHS Nexus Periscope v3.0 â€” AI Visibility & Business Audit Tracker. Theme-safe architecture. Built by Manus AI. For demonstration purposes only.")
